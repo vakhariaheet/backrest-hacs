@@ -1,0 +1,154 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Conectar con Backrest",
+        "description": "Introduce los datos de conexión de tu instancia de Backrest.",
+        "data": {
+          "host": "Host",
+          "port": "Puerto",
+          "use_ssl": "Usar HTTPS",
+          "verify_ssl": "Verificar el certificado SSL (desactívalo si usas certificados autofirmados)",
+          "username": "Nombre de usuario (déjalo vacío si la autenticación está desactivada)",
+          "password": "Contraseña"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Volver a autenticar con Backrest",
+        "description": "Tus credenciales de Backrest han caducado o han cambiado. Introduce credenciales nuevas para {host}.",
+        "data": {
+          "username": "Nombre de usuario",
+          "password": "Contraseña"
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigurar la conexión con Backrest",
+        "description": "Actualiza el host, el puerto o el ajuste SSL de tu instancia de Backrest.",
+        "data": {
+          "host": "Host",
+          "port": "Puerto",
+          "use_ssl": "Usar HTTPS",
+          "verify_ssl": "Verificar el certificado SSL (desactívalo si usas certificados autofirmados)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No se ha podido conectar con Backrest. Comprueba el host y el puerto.",
+      "invalid_auth": "Nombre de usuario o contraseña no válidos.",
+      "unknown": "Error inesperado. Consulta los registros para ver los detalles."
+    },
+    "abort": {
+      "already_configured": "Ya hay una instancia de Backrest configurada en este host y puerto.",
+      "reauth_successful": "La reautenticación se ha realizado correctamente.",
+      "reconfigure_successful": "La reconfiguración se ha realizado correctamente."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones de Backrest",
+        "data": {
+          "scan_interval": "Intervalo de sondeo (segundos)",
+          "default_stale_threshold_hours": "Umbral predeterminado de copia de seguridad obsoleta (horas)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "repo_count": {
+        "name": "Número de repositorios"
+      },
+      "plan_count": {
+        "name": "Número de planes"
+      },
+      "active_operations": {
+        "name": "Operaciones activas"
+      },
+      "snapshot_count": {
+        "name": "Número de instantáneas"
+      },
+      "total_size": {
+        "name": "Tamaño total"
+      },
+      "uncompressed_size": {
+        "name": "Tamaño sin comprimir"
+      },
+      "compression_ratio": {
+        "name": "Relación de compresión"
+      },
+      "last_backup_time": {
+        "name": "Última copia de seguridad"
+      },
+      "last_backup_status": {
+        "name": "Estado de la última copia de seguridad",
+        "state": {
+          "STATUS_SUCCESS": "Correcta",
+          "STATUS_WARNING": "Advertencia",
+          "STATUS_ERROR": "Error",
+          "STATUS_USER_CANCELLED": "Cancelada por el usuario",
+          "STATUS_SYSTEM_CANCELLED": "Cancelada por el sistema",
+          "STATUS_UNKNOWN": "Desconocido"
+        }
+      },
+      "backup_duration": {
+        "name": "Duración de la última copia de seguridad"
+      },
+      "bytes_added": {
+        "name": "Bytes añadidos (última copia)"
+      },
+      "files_new": {
+        "name": "Archivos nuevos (última copia)"
+      },
+      "bytes_added_30d": {
+        "name": "Bytes añadidos (30 días)"
+      },
+      "backup_count_30d": {
+        "name": "Número de copias de seguridad (30 días)"
+      },
+      "failure_count_30d": {
+        "name": "Número de fallos (30 días)"
+      },
+      "next_backup": {
+        "name": "Próxima copia de seguridad programada"
+      },
+      "hours_since_backup": {
+        "name": "Horas desde la última copia de seguridad"
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Conectado"
+      },
+      "is_running": {
+        "name": "Copia de seguridad en curso"
+      },
+      "last_backup_failed": {
+        "name": "Error en la última copia de seguridad"
+      },
+      "backup_stale": {
+        "name": "Copia de seguridad obsoleta"
+      }
+    },
+    "button": {
+      "trigger_backup": {
+        "name": "Iniciar copia de seguridad"
+      },
+      "forget_snapshots": {
+        "name": "Aplicar política de retención"
+      },
+      "run_prune": {
+        "name": "Ejecutar limpieza"
+      },
+      "run_check": {
+        "name": "Ejecutar comprobación de integridad"
+      },
+      "refresh_stats": {
+        "name": "Actualizar estadísticas"
+      },
+      "unlock_repo": {
+        "name": "Desbloquear repositorio"
+      }
+    }
+  }
+}
