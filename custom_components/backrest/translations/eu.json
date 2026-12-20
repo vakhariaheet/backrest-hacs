@@ -1,0 +1,154 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konektatu Backrest-era",
+        "description": "Sartu zure Backrest instantziaren konexio-xehetasunak.",
+        "data": {
+          "host": "Ostalaria",
+          "port": "Ataka",
+          "use_ssl": "Erabili HTTPS",
+          "verify_ssl": "Egiaztatu SSL ziurtagiria (desgaitu egiaztapena ziurtagiri autosinatuak erabiltzen badituzu)",
+          "username": "Erabiltzaile-izena (utzi hutsik autentifikazioa desgaituta badago)",
+          "password": "Pasahitza"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Berriro autentifikatu Backrest-en",
+        "description": "Zure Backrest kredentzialak iraungi egin dira edo aldatu egin dira. Sartu {host} ostalariaren kredentzial berriak.",
+        "data": {
+          "username": "Erabiltzaile-izena",
+          "password": "Pasahitza"
+        }
+      },
+      "reconfigure": {
+        "title": "Berriro konfiguratu Backrest konexioa",
+        "description": "Eguneratu zure Backrest instantziaren ostalaria, ataka edo SSL ezarpena.",
+        "data": {
+          "host": "Ostalaria",
+          "port": "Ataka",
+          "use_ssl": "Erabili HTTPS",
+          "verify_ssl": "Egiaztatu SSL ziurtagiria (desgaitu egiaztapena ziurtagiri autosinatuak erabiltzen badituzu)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Ezin izan da Backrest-era konektatu. Egiaztatu ostalaria eta ataka.",
+      "invalid_auth": "Erabiltzaile-izen edo pasahitz baliogabea.",
+      "unknown": "Ustekabeko errorea. Begiratu erregistroak xehetasunetarako."
+    },
+    "abort": {
+      "already_configured": "Ostalari eta ataka honetako Backrest instantzia bat dagoeneko konfiguratuta dago.",
+      "reauth_successful": "Berriro autentifikatu da.",
+      "reconfigure_successful": "Berriro konfiguratu da."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Backrest-en aukerak",
+        "data": {
+          "scan_interval": "Galdeketa-tartea (segundoak)",
+          "default_stale_threshold_hours": "Babeskopia zaharkituaren atalase lehenetsia (orduak)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "repo_count": {
+        "name": "Biltegi kopurua"
+      },
+      "plan_count": {
+        "name": "Plan kopurua"
+      },
+      "active_operations": {
+        "name": "Eragiketa aktiboak"
+      },
+      "snapshot_count": {
+        "name": "Snapshot kopurua"
+      },
+      "total_size": {
+        "name": "Tamaina osoa"
+      },
+      "uncompressed_size": {
+        "name": "Konprimitu gabeko tamaina"
+      },
+      "compression_ratio": {
+        "name": "Konpresio-erlazioa"
+      },
+      "last_backup_time": {
+        "name": "Azken babeskopia"
+      },
+      "last_backup_status": {
+        "name": "Azken babeskopiaren egoera",
+        "state": {
+          "STATUS_SUCCESS": "Arrakastaz osatuta",
+          "STATUS_WARNING": "Abisua",
+          "STATUS_ERROR": "Errorea",
+          "STATUS_USER_CANCELLED": "Erabiltzaileak bertan behera utzia",
+          "STATUS_SYSTEM_CANCELLED": "Sistemak bertan behera utzia",
+          "STATUS_UNKNOWN": "Ezezaguna"
+        }
+      },
+      "backup_duration": {
+        "name": "Azken babeskopiaren iraupena"
+      },
+      "bytes_added": {
+        "name": "Gehitutako byteak (azken babeskopia)"
+      },
+      "files_new": {
+        "name": "Fitxategi berriak (azken babeskopia)"
+      },
+      "bytes_added_30d": {
+        "name": "Gehitutako byteak (30 egun)"
+      },
+      "backup_count_30d": {
+        "name": "Babeskopia kopurua (30 egun)"
+      },
+      "failure_count_30d": {
+        "name": "Hutsegite kopurua (30 egun)"
+      },
+      "next_backup": {
+        "name": "Programatutako hurrengo babeskopia"
+      },
+      "hours_since_backup": {
+        "name": "Azken babeskopiatik igarotako orduak"
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Konektatuta"
+      },
+      "is_running": {
+        "name": "Babeskopia martxan"
+      },
+      "last_backup_failed": {
+        "name": "Azken babeskopiak huts egin du"
+      },
+      "backup_stale": {
+        "name": "Babeskopia zaharkitua"
+      }
+    },
+    "button": {
+      "trigger_backup": {
+        "name": "Abiarazi babeskopia"
+      },
+      "forget_snapshots": {
+        "name": "Aplikatu atxikipen-politika"
+      },
+      "run_prune": {
+        "name": "Exekutatu garbiketa"
+      },
+      "run_check": {
+        "name": "Exekutatu osotasun-egiaztapena"
+      },
+      "refresh_stats": {
+        "name": "Freskatu estatistikak"
+      },
+      "unlock_repo": {
+        "name": "Desblokeatu biltegia"
+      }
+    }
+  }
+}
