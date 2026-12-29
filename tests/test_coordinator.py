@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch, call
+from zoneinfo import ZoneInfo
 
 import pytest
 from homeassistant.core import HomeAssistant
@@ -12,6 +13,7 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from custom_components.backrest.api import BackrestServerError
 from custom_components.backrest.auth import BackrestAuthError, BackrestCannotConnectError
 from custom_components.backrest.const import (
+    CONF_TIMEZONE,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     EVENT_BACKUP_COMPLETED,
@@ -32,6 +34,7 @@ from custom_components.backrest.coordinator import (
     _parse_operations,
     _parse_dashboard,
     _ms_to_datetime,
+    resolve_instance_timezone,
 )
 
 
@@ -76,6 +79,41 @@ class TestMsToDatetime:
 
     def test_returns_none_for_none(self):
         assert _ms_to_datetime(None) is None
+
+    def test_converts_ms_using_given_timezone(self):
+        ms = 1_700_000_000_000
+        dt = _ms_to_datetime(ms, ZoneInfo("Europe/Berlin"))
+        assert dt == datetime(2023, 11, 14, 23, 13, 20, tzinfo=ZoneInfo("Europe/Berlin"))
+        assert dt.astimezone(timezone.utc) == datetime(
+            2023, 11, 14, 22, 13, 20, tzinfo=timezone.utc
+        )
+
+
+class TestResolveInstanceTimezone:
+    def test_uses_entry_data_timezone(self, hass):
+        entry = MagicMock()
+        entry.data = {CONF_TIMEZONE: "Europe/Berlin"}
+        entry.options = {}
+        assert str(resolve_instance_timezone(hass, entry)) == "Europe/Berlin"
+
+    def test_options_override_entry_data(self, hass):
+        entry = MagicMock()
+        entry.data = {CONF_TIMEZONE: "Europe/Berlin"}
+        entry.options = {CONF_TIMEZONE: "America/New_York"}
+        assert str(resolve_instance_timezone(hass, entry)) == "America/New_York"
+
+    def test_falls_back_to_home_assistant_timezone(self, hass):
+        hass.config.time_zone = "America/New_York"
+        entry = MagicMock()
+        entry.data = {}
+        entry.options = {}
+        assert str(resolve_instance_timezone(hass, entry)) == "America/New_York"
+
+    def test_invalid_timezone_falls_back_to_utc(self, hass):
+        entry = MagicMock()
+        entry.data = {CONF_TIMEZONE: "Invalid/Zone"}
+        entry.options = {}
+        assert str(resolve_instance_timezone(hass, entry)) == "UTC"
 
 
 # ---------------------------------------------------------------------------
@@ -253,6 +291,31 @@ class TestCoordinatorFetch:
         assert "local-nas" in data.repos
         assert "daily-home" in data.plans
         assert "weekly-archive" in data.plans
+
+    async def test_plan_and_timestamps_use_instance_timezone(
+        self,
+        hass,
+        mock_api,
+        mock_config_response,
+        mock_dashboard_response,
+        mock_operations_response,
+    ):
+        entry = MagicMock()
+        entry.entry_id = "test_entry_tz"
+        entry.data = {"host": "192.168.1.100", "port": 9898, CONF_TIMEZONE: "Europe/Berlin"}
+        entry.options = {}
+        coord = BackrestCoordinator(
+            hass=hass,
+            api=mock_api,
+            entry=entry,
+            scan_interval=DEFAULT_SCAN_INTERVAL,
+        )
+        data = await coord._async_update_data()
+        assert data.timezone == "Europe/Berlin"
+        plan = data.plans["daily-home"]
+        assert plan.timezone == "Europe/Berlin"
+        assert plan.last_backup_time is not None
+        assert plan.last_backup_time.utcoffset() == timedelta(hours=1)
 
     async def test_repos_populated(self, coordinator):
         data = await coordinator._async_update_data()

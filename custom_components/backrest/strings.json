@@ -10,7 +10,8 @@
           "use_ssl": "Use HTTPS",
           "verify_ssl": "Verify SSL certificate (disable for self-signed certs)",
           "username": "Username (leave blank if auth disabled)",
-          "password": "Password"
+          "password": "Password",
+          "timezone": "Backrest timezone (IANA, e.g. Europe/Berlin)"
         }
       },
       "reauth_confirm": {
@@ -23,18 +24,20 @@
       },
       "reconfigure": {
         "title": "Reconfigure Backrest connection",
-        "description": "Update the host, port, or SSL setting for your Backrest instance.",
+        "description": "Update the host, port, SSL, or timezone setting for your Backrest instance.",
         "data": {
           "host": "Host",
           "port": "Port",
           "use_ssl": "Use HTTPS",
-          "verify_ssl": "Verify SSL certificate (disable for self-signed certs)"
+          "verify_ssl": "Verify SSL certificate (disable for self-signed certs)",
+          "timezone": "Backrest timezone (IANA, e.g. Europe/Berlin)"
         }
       }
     },
     "error": {
       "cannot_connect": "Cannot connect to Backrest. Check the host and port.",
       "invalid_auth": "Invalid username or password.",
+      "invalid_timezone": "Invalid timezone. Use an IANA name such as Europe/Berlin.",
       "unknown": "Unexpected error. Check the logs for details."
     },
     "abort": {

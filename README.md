@@ -58,6 +58,9 @@ Monitor your backup jobs, track repository health, trigger backups manually, and
 | Verify SSL | On | Verify SSL certificate (disable for self-signed certs) |
 | Username | — | Leave blank if Backrest auth is disabled |
 | Password | — | Leave blank if Backrest auth is disabled |
+| Timezone | HA timezone | IANA timezone of the Backrest instance (e.g. `Europe/Berlin`); used to interpret cron schedules and API timestamps |
+
+The timezone can be changed later via **Reconfigure**.
 
 After setup, one device is created per Backrest instance. Additional devices are created for each repository and backup plan.
 
@@ -109,7 +112,7 @@ One set per backup plan:
 | Bytes Added (30d) | Total data added over the last 30 days |
 | Backup Count (30d) | Number of backups in the last 30 days |
 | Failure Count (30d) | Number of failed backups in the last 30 days |
-| Next Backup | Next scheduled run (calculated from cron schedule) |
+| Next Backup | Next scheduled run (calculated from the cron schedule in the configured Backrest timezone) |
 | Hours Since Backup | Time elapsed since last backup |
 
 ### Instance Binary Sensors

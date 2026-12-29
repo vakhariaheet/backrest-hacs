@@ -3,8 +3,10 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
+from zoneinfo import ZoneInfo
 
 import pytest
+from freezegun import freeze_time
 
 from custom_components.backrest.coordinator import (
     BackrestData,
@@ -179,6 +181,40 @@ class TestPlanSensors:
         desc = next(s for s in PLAN_SENSORS if s.key == "hours_since_backup")
         sensor = BackrestPlanSensor(coord, "daily-home", desc)
         assert sensor.native_value is None
+
+    def test_next_backup_is_in_the_future(self):
+        from custom_components.backrest.sensor import BackrestPlanSensor, PLAN_SENSORS
+
+        data = _make_data(last_backup_hours_ago=72)
+        coord = _make_coordinator(data)
+        desc = next(s for s in PLAN_SENSORS if s.key == "next_backup")
+        sensor = BackrestPlanSensor(coord, "daily-home", desc)
+        next_backup = sensor.native_value
+        assert next_backup is not None
+        assert next_backup > datetime.now(timezone.utc)
+
+    @freeze_time("2026-12-29 23:30:00")
+    def test_next_backup_uses_instance_timezone(self):
+        """Cron schedules are evaluated in the Backrest instance timezone."""
+        from custom_components.backrest.sensor import BackrestPlanSensor, PLAN_SENSORS
+
+        data = _make_data(last_backup_hours_ago=1)
+        plan = data.plans["daily-home"]
+        plan.schedule_cron = "0 3 * * *"
+        plan.timezone = "Europe/Berlin"
+        coord = _make_coordinator(data)
+        desc = next(s for s in PLAN_SENSORS if s.key == "next_backup")
+        sensor = BackrestPlanSensor(coord, "daily-home", desc)
+        next_backup = sensor.native_value
+        assert next_backup is not None
+        assert next_backup.hour == 3
+        assert next_backup.utcoffset() == timedelta(hours=1)
+        assert next_backup == datetime(
+            2026, 12, 30, 3, 0, tzinfo=ZoneInfo("Europe/Berlin")
+        )
+        assert next_backup.astimezone(timezone.utc) == datetime(
+            2026, 12, 30, 2, 0, tzinfo=timezone.utc
+        )
 
     def test_failure_count_30d(self):
         from custom_components.backrest.sensor import BackrestPlanSensor, PLAN_SENSORS

@@ -21,6 +21,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
+    DEFAULT_TIMEZONE,
     KEY_BACKUP_COUNT_30D,
     KEY_BACKUP_DURATION,
     KEY_BYTES_ADDED,
@@ -134,16 +135,27 @@ def _hours_since(plan: PlanData) -> Optional[float]:
 
 
 def _next_backup(plan: PlanData) -> Optional[datetime]:
-    """Compute the next cron fire time using croniter (if available)."""
+    """Compute the next cron fire time in the Backrest instance timezone."""
     if not plan.schedule_cron:
         return None
     try:
         from croniter import croniter  # noqa: PLC0415
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError  # noqa: PLC0415
 
-        base = plan.last_backup_time or datetime.now(timezone.utc)
+        try:
+            tz = ZoneInfo(plan.timezone or DEFAULT_TIMEZONE)
+        except (ZoneInfoNotFoundError, ValueError):
+            tz = timezone.utc
+
+        # Always calculate from the current time in the instance's timezone.
+        # Using last_backup_time here would return the first cron occurrence
+        # after that backup, which may already be in the past if the last
+        # backup is older than one interval. The timezone matters because the
+        # cron schedule is evaluated in the Backrest server's local time.
+        base = datetime.now(tz)
         cron = croniter(plan.schedule_cron, base)
         next_dt = cron.get_next(datetime)
-        return next_dt.replace(tzinfo=timezone.utc) if next_dt.tzinfo is None else next_dt
+        return next_dt.replace(tzinfo=tz) if next_dt.tzinfo is None else next_dt
     except Exception:  # noqa: BLE001
         return None
 
