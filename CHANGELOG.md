@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Timezone configuration for the Backrest instance in the setup and reconfigure flows (defaults to Home Assistant's timezone)
+- Timezone is used to evaluate plan cron schedules for the Next Scheduled Backup sensor and to convert API timestamps
+
+### Fixed
+- Next Scheduled Backup is calculated from the current time instead of the last backup time, preventing timestamps in the past
+
 ## [0.1.1] - 2026-03-29
 
 ### Fixed

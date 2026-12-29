@@ -4,8 +4,9 @@ from __future__ import annotations
 import asyncio
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from typing import Any, Optional
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -15,6 +16,8 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import BackrestApiClient, BackrestServerError
 from .auth import BackrestAuthError, BackrestCannotConnectError
 from .const import (
+    CONF_TIMEZONE,
+    DEFAULT_TIMEZONE,
     DOMAIN,
     EVENT_BACKUP_COMPLETED,
     EVENT_BACKUP_FAILED,
@@ -55,6 +58,7 @@ class PlanData:
     id: str
     repo_id: str
     schedule_cron: Optional[str] = None  # raw cron string if available
+    timezone: str = DEFAULT_TIMEZONE  # IANA timezone used to evaluate schedule_cron
     last_backup_time: Optional[datetime] = None
     last_backup_status: Optional[str] = None
     last_backup_duration_seconds: Optional[float] = None
@@ -73,6 +77,7 @@ class BackrestData:
 
     instance_name: str = "Backrest"
     config_version: int = 0
+    timezone: str = DEFAULT_TIMEZONE
     repos: dict[str, RepoData] = field(default_factory=dict)
     plans: dict[str, PlanData] = field(default_factory=dict)
     active_operation_ids: list[int] = field(default_factory=list)
@@ -117,16 +122,40 @@ def _parse_system_operations(
 # ---------------------------------------------------------------------------
 
 
-def _ms_to_datetime(ms: int | str | None) -> Optional[datetime]:
-    """Convert unix milliseconds (int or string) to an aware UTC datetime."""
+def resolve_instance_timezone(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> ZoneInfo:
+    """Return the configured Backrest timezone, falling back to HA's timezone."""
+    tz_name = (
+        entry.options.get(CONF_TIMEZONE)
+        or entry.data.get(CONF_TIMEZONE)
+        or getattr(hass.config, "time_zone", None)
+        or DEFAULT_TIMEZONE
+    )
+    try:
+        return ZoneInfo(str(tz_name))
+    except (ZoneInfoNotFoundError, ValueError):
+        _LOGGER.warning(
+            "Invalid Backrest timezone '%s', falling back to %s",
+            tz_name,
+            DEFAULT_TIMEZONE,
+        )
+        return ZoneInfo(DEFAULT_TIMEZONE)
+
+
+def _ms_to_datetime(
+    ms: int | str | None, tz: Optional[tzinfo] = None
+) -> Optional[datetime]:
+    """Convert unix milliseconds (int or string) to an aware datetime."""
     if not ms:
         return None
-    return datetime.fromtimestamp(int(ms) / 1000, tz=timezone.utc)
+    return datetime.fromtimestamp(int(ms) / 1000, tz=tz or timezone.utc)
 
 
 def _parse_operations(
     operations: list[dict],
     plans: dict[str, PlanData],
+    tz: Optional[tzinfo] = None,
 ) -> None:
     """Extract last-backup info and running state from a list of operations."""
     # We process operations newest-first so the first hit per plan is the latest
@@ -163,7 +192,9 @@ def _parse_operations(
         if plan_id not in seen_plan_last and status in OP_STATUSES_FINISHED and last_status_data:
             seen_plan_last.add(plan_id)
             plan.last_backup_status = status
-            plan.last_backup_time = _ms_to_datetime(op.get("unixTimeStartMs"))
+            plan.last_backup_time = _ms_to_datetime(
+                op.get("unixTimeStartMs"), tz
+            )
 
             start_ms = op.get("unixTimeStartMs", 0)
             end_ms = op.get("unixTimeEndMs", 0)
@@ -214,6 +245,7 @@ class BackrestCoordinator(DataUpdateCoordinator[BackrestData]):
         )
         self._api = api
         self._entry = entry
+        self._timezone = resolve_instance_timezone(hass, entry)
 
         # State tracking for event diffing across poll cycles
         self._prev_plan_running: dict[str, bool] = {}
@@ -248,6 +280,7 @@ class BackrestCoordinator(DataUpdateCoordinator[BackrestData]):
         data = BackrestData(
             instance_name=config_resp.get("instance", "Backrest"),
             config_version=int(config_resp.get("modno", 0)),
+            timezone=str(self._timezone),
         )
 
         # Repos
@@ -275,6 +308,7 @@ class BackrestCoordinator(DataUpdateCoordinator[BackrestData]):
                     id=plan_id,
                     repo_id=repo_id,
                     schedule_cron=cron,
+                    timezone=str(self._timezone),
                 )
 
         # Step 2: fetch operations per-repo in parallel (Backrest requires a
@@ -314,7 +348,7 @@ class BackrestCoordinator(DataUpdateCoordinator[BackrestData]):
 
         # Parse operations into plan data
         operations = all_operations
-        _parse_operations(operations, data.plans)
+        _parse_operations(operations, data.plans, self._timezone)
         _parse_system_operations(system_operations, data.repos)
 
         # Active operations

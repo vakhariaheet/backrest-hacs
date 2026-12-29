@@ -13,9 +13,11 @@ CONF_USE_SSL = "use_ssl"
 CONF_VERIFY_SSL = "verify_ssl"
 CONF_SCAN_INTERVAL = "scan_interval"
 CONF_STALE_THRESHOLDS = "stale_thresholds"  # dict {plan_id: hours}
+CONF_TIMEZONE = "timezone"  # IANA timezone of the Backrest instance
 
 # Defaults
 DEFAULT_PORT = 9898
+DEFAULT_TIMEZONE = "UTC"
 DEFAULT_SCAN_INTERVAL = 60  # seconds
 DEFAULT_STALE_THRESHOLD_HOURS = 25  # 24h + 1h slack for daily backups
 DEFAULT_TIMEOUT = 30  # seconds per request

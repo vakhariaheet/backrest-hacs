@@ -14,6 +14,7 @@ pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 
 from custom_components.backrest.const import (
     CONF_SCAN_INTERVAL,
+    CONF_TIMEZONE,
     CONF_USE_SSL,
     CONF_VERIFY_SSL,
     DEFAULT_PORT,
@@ -165,6 +166,43 @@ class TestUserStep:
             )
         assert result["type"] == FlowResultType.CREATE_ENTRY
         assert result["data"][CONF_VERIFY_SSL] is False
+
+    async def test_timezone_stored_in_entry(self, hass: HomeAssistant):
+        """The configured Backrest timezone should persist in entry data."""
+        with patch(VALIDATE_PATCH, _valid_patch()), patch(SETUP_PATCH, return_value=True):
+            result = await hass.config_entries.flow.async_init(
+                DOMAIN,
+                context={"source": config_entries.SOURCE_USER},
+                data={
+                    "host": "192.168.1.100",
+                    "port": DEFAULT_PORT,
+                    CONF_USE_SSL: False,
+                    CONF_VERIFY_SSL: True,
+                    "username": "admin",
+                    "password": "secret",
+                    CONF_TIMEZONE: "Europe/Berlin",
+                },
+            )
+        assert result["type"] == FlowResultType.CREATE_ENTRY
+        assert result["data"][CONF_TIMEZONE] == "Europe/Berlin"
+
+    async def test_invalid_timezone_shows_error(self, hass: HomeAssistant):
+        with patch(VALIDATE_PATCH, _valid_patch()):
+            result = await hass.config_entries.flow.async_init(
+                DOMAIN,
+                context={"source": config_entries.SOURCE_USER},
+                data={
+                    "host": "192.168.1.100",
+                    "port": DEFAULT_PORT,
+                    CONF_USE_SSL: False,
+                    CONF_VERIFY_SSL: True,
+                    "username": "admin",
+                    "password": "secret",
+                    CONF_TIMEZONE: "Not/A_Real_Zone",
+                },
+            )
+        assert result["type"] == FlowResultType.FORM
+        assert result["errors"] == {CONF_TIMEZONE: "invalid_timezone"}
 
 
 # ---------------------------------------------------------------------------
