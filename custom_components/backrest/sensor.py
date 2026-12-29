@@ -140,7 +140,10 @@ def _next_backup(plan: PlanData) -> Optional[datetime]:
     try:
         from croniter import croniter  # noqa: PLC0415
 
-        base = plan.last_backup_time or datetime.now(timezone.utc)
+        # Always calculate from the current time. Using last_backup_time here
+        # would return the first cron occurrence after that backup, which may
+        # already be in the past if the last backup is older than one interval.
+        base = datetime.now(timezone.utc)
         cron = croniter(plan.schedule_cron, base)
         next_dt = cron.get_next(datetime)
         return next_dt.replace(tzinfo=timezone.utc) if next_dt.tzinfo is None else next_dt

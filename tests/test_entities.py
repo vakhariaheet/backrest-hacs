@@ -180,6 +180,17 @@ class TestPlanSensors:
         sensor = BackrestPlanSensor(coord, "daily-home", desc)
         assert sensor.native_value is None
 
+    def test_next_backup_is_in_the_future(self):
+        from custom_components.backrest.sensor import BackrestPlanSensor, PLAN_SENSORS
+
+        data = _make_data(last_backup_hours_ago=72)
+        coord = _make_coordinator(data)
+        desc = next(s for s in PLAN_SENSORS if s.key == "next_backup")
+        sensor = BackrestPlanSensor(coord, "daily-home", desc)
+        next_backup = sensor.native_value
+        assert next_backup is not None
+        assert next_backup > datetime.now(timezone.utc)
+
     def test_failure_count_30d(self):
         from custom_components.backrest.sensor import BackrestPlanSensor, PLAN_SENSORS
 
